@@ -1,0 +1,41 @@
+@if (loading()) {
+  <div style="text-align: center; padding: 20px; color: #607d8b;">Loading...</div>
+} @else if (error()) {
+  <div style="text-align: center; padding: 20px; color: #b71c1c;">{{ error() }}</div>
+} @else if (!product()) {
+  <div style="text-align: center; padding: 20px; color: #607d8b;">Not found</div>
+} @else {
+  <div class="product-details">
+    <div class="product-grid">
+      <div class="product-image-section">
+        <img
+          [src]="normalizeImage(product()!.image)"
+          [alt]="'Image of ' + product()!.name"
+          (error)="onImageError($event)"
+        />
+      </div>
+      <div class="product-info-section">
+        <button (click)="goBack()" class="back-button">Back</button>
+        <h2>{{ product()!.name }}</h2>
+        <div class="price">₹{{ product()!.price.toFixed(2) }}</div>
+        @if (product()!.category) {
+          <div class="category-badge">{{ product()!.category }}</div>
+        }
+        @if (product()!.description) {
+          <p class="description">{{ product()!.description }}</p>
+        }
+        <div class="metadata">
+          <div><strong>ID:</strong> {{ product()!._id }}</div>
+          <div><strong>Created:</strong> {{ product()!.createdAt ? (product()!.createdAt | date:'medium') : '—' }}</div>
+          <div><strong>Updated:</strong> {{ product()!.updatedAt ? (product()!.updatedAt | date:'medium') : '—' }}</div>
+        </div>
+        @if (!isAdmin()) {
+          <div class="actions">
+            <button (click)="onAddToCart()" class="add-to-cart-btn">Add to Cart</button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
+

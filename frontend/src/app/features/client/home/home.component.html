@@ -1,0 +1,28 @@
+<!-- Product Sections -->
+<section class="products-section" id="products">
+  <div class="luxury-container">
+    @if (loading()) {
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <p>Loading products...</p>
+      </div>
+    } @else if (error()) {
+      <div class="error-state">
+        <p>{{ error() }}</p>
+      </div>
+    } @else if (filteredProducts().length === 0) {
+      <div class="empty-state">
+        <p>No products match your search.</p>
+      </div>
+    } @else {
+      <div class="products-grid">
+        @for (product of filteredProducts(); track product._id) {
+          <app-product-card
+            [product]="product"
+            (addToCart)="handleAddToCart($event)"
+          />
+        }
+      </div>
+    }
+  </div>
+</section>

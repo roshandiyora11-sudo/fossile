@@ -1,0 +1,61 @@
+<div class="cart-page">
+  @if (loading()) {
+    <div style="text-align: center; color: #e0e0e0; font-size: 18px; padding: 40px;">Loading orders...</div>
+  } @else if (error()) {
+    <div class="error-banner">{{ error() }}</div>
+  } @else if (orders().length === 0) {
+    <div class="empty">
+      <img src="https://cdn-icons-png.flaticon.com/512/2038/2038854.png" alt="Empty Orders" />
+      <p>You haven't placed any orders yet.</p>
+      <button (click)="router.navigate(['/'])" class="back-to-shopping-button">Back to shopping</button>
+    </div>
+  } @else {
+    <div class="orders-list">
+      @for (order of orders(); track order._id || $index) {
+        <div class="cart-card">
+          <div class="cart-header">
+            <div class="order-header">
+              <div>
+                <div class="order-id">Order #{{ order._id.slice(-8).toUpperCase() }}</div>
+                <div class="order-date">{{ order.createdAt | date:'medium' }}</div>
+              </div>
+              <div class="order-total">₹{{ order.total.toFixed(2) }}</div>
+            </div>
+          </div>
+          <div class="order-items">
+            <div class="items-header">
+              <div>Product ID</div>
+              <div>Item</div>
+              <div>Price</div>
+              <div>Quantity</div>
+              <div>Total</div>
+              <div>Status</div>
+            </div>
+            @for (item of order.items; track $index) {
+              <div class="item-row" [class.even]="$even">
+                <div class="item-cell">{{ item.productId || '—' }}</div>
+                <div class="item-cell item-name">
+                  @if (item.image) {
+                    <img [src]="normalizeImage(item.image)" [alt]="item.name" (error)="onImageError($event)" />
+                  } @else {
+                    <div class="no-image">No image</div>
+                  }
+                  <span>{{ item.name || 'Product' }}</span>
+                </div>
+                <div class="item-cell">₹{{ item.price.toFixed(2) }}</div>
+                <div class="item-cell">{{ item.quantity || 1 }}</div>
+                <div class="item-cell item-total">₹{{ ((item.price || 0) * (item.quantity || 1)).toFixed(2) }}</div>
+                <div class="item-cell">
+                  <span class="status-badge" [style.background]="getItemStatusColor(item.status) + '20'" [style.color]="getItemStatusColor(item.status)">
+                    {{ (item.status || 'pending') | titlecase }}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+

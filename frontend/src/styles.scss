@@ -1,0 +1,89 @@
+/* Tailwind CSS */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Luxury Design System Variables */
+:root {
+  --luxury-bg-primary: #0B0B0B;
+  --luxury-bg-secondary: #141414;
+  --luxury-bg-card: #1C1C1C;
+  --luxury-gold: #C8A44B;
+  --luxury-gold-hover: #E0C36A;
+  --luxury-text-primary: #FFFFFF;
+  --luxury-text-secondary: #A0A0A0;
+  --luxury-border: rgba(255, 255, 255, 0.08);
+}
+
+/* Base Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', 'Poppins', sans-serif;
+  background:
+    radial-gradient(circle at top, #1f2937 0, #020617 52%, #000000 100%);
+  color: var(--luxury-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Playfair Display', 'Cinzel', serif;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+/* Utility Classes */
+.luxury-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.luxury-card {
+  background: var(--luxury-bg-card);
+  border: 1px solid var(--luxury-border);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.luxury-button {
+  background: var(--luxury-gold);
+  color: var(--luxury-text-primary);
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.luxury-button:hover {
+  background: var(--luxury-gold-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(200, 164, 75, 0.3);
+}
+
+.luxury-button-outline {
+  background: transparent;
+  color: var(--luxury-text-primary);
+  border: 1px solid var(--luxury-border);
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.luxury-button-outline:hover {
+  border-color: var(--luxury-gold);
+  color: var(--luxury-gold);
+}

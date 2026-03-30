@@ -1,0 +1,232 @@
+.navbar {
+  background: #000000;
+  color: #ffffff;
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+  border-bottom: 1px solid #1a1a1a;
+}
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+
+  .logo-image {
+    height: 55px;
+    object-fit: contain;
+    /* optional margin-right if text fallback appears */
+    margin-right: 8px;
+  }
+
+  font-size: 1.5rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #ffffff;
+  transition: color 0.3s ease;
+
+  &:hover {
+    color: #d4af37;
+  }
+}
+
+.navbar-links {
+  display: flex;
+  gap: 24px;
+}
+
+.navbar-link {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 1.05rem;
+  font-weight: 500;
+  transition: color 0.3s ease;
+  position: relative;
+  padding-bottom: 4px;
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: #d4af37;
+    transition: width 0.3s ease;
+  }
+
+  &:hover,
+  &.active {
+    color: #d4af37;
+
+    &::after {
+      width: 100%;
+    }
+  }
+}
+
+.navbar-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-button {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid #2a2a2a;
+  background: #050505;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  outline: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+
+  &:hover {
+    background: #111111;
+    border-color: #d4af37;
+    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.4);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+}
+
+.navbar-search-input {
+  width: 260px;
+  max-width: 40vw;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  background: rgba(0, 0, 0, 0.9);
+  color: #ffffff;
+  font-size: 0.9rem;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+
+  &::placeholder {
+    color: #6b7280;
+  }
+
+  &:focus {
+    border-color: #c8a44b;
+    box-shadow: 0 0 0 1px rgba(200, 164, 75, 0.5);
+    background: #020617;
+  }
+}
+
+.icon-search {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  border: 2px solid #d1d5db;
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    width: 7px;
+    height: 2px;
+    background: #d1d5db;
+    border-radius: 999px;
+    transform: rotate(45deg);
+    right: -4px;
+    bottom: -1px;
+  }
+}
+
+.icon-bag {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px 4px 5px 5px;
+  border: 2px solid #e5e7eb;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    top: -4px;
+    height: 6px;
+    border-radius: 999px;
+    border: 2px solid #e5e7eb;
+    border-bottom: none;
+  }
+}
+
+.cart-button .cart-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+}
+
+.cart-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #c8a44b;
+  color: #111111;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px #000000;
+}
+
+.profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.profile-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #2a2a2a;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  color: #ffffff;
+}
+
+.logout-btn {
+  background: #2a2a2a;
+  color: #ffffff;
+  border: 1px solid #424242;
+  padding: 6px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 800;
+  transition: background 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    background: #3a3a3a;
+    border-color: #d4af37;
+  }
+}
+

@@ -1,0 +1,18 @@
+@if (user(); as currentUser) {
+  <div class="page-container" style="display: grid; place-items: center; min-height: calc(100vh - 80px);">
+    <div class="profile-card">
+      <h2>Your Profile</h2>
+      <div class="profile-info">
+        <div><strong>Name:</strong> {{ currentUser.name || '—' }}</div>
+        <div><strong>Email:</strong> {{ currentUser.email }}</div>
+        <div><strong>Role:</strong> {{ currentUser.isAdmin ? 'Admin' : 'Customer' }}</div>
+      </div>
+      <div class="profile-actions">
+        <button (click)="router.navigate(['/'])" class="btn-secondary">Back Home</button>
+        <button (click)="router.navigate(['/contact'])" class="btn-primary">Support</button>
+        <button (click)="onLogout()" class="btn-danger">Logout</button>
+      </div>
+    </div>
+  </div>
+}
+

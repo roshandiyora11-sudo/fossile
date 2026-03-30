@@ -1,0 +1,657 @@
+<div class="admin-dashboard">
+  <aside class="sidebar">
+    <h3>Admin Panel</h3>
+    <nav>
+      <button [class.active]="activeTab() === 'dashboard'" (click)="setActiveTab('dashboard')">Dashboard</button>
+      <button [class.active]="activeTab() === 'orders'" (click)="setActiveTab('orders')">Orders</button>
+      <button
+        [class.active]="activeTab() === 'products' && productViewMode() === 'add'"
+        (click)="setActiveTab('products'); setProductViewMode('add')"
+      >
+        Add Product
+      </button>
+      <button
+        [class.active]="activeTab() === 'products' && productViewMode() === 'list'"
+        (click)="setActiveTab('products'); setProductViewMode('list')"
+      >
+        View Products
+      </button>
+      <button [class.active]="activeTab() === 'admin'" (click)="setActiveTab('admin')">Admins</button>
+      <button [class.active]="activeTab() === 'customer'" (click)="setActiveTab('customer')">Customers</button>
+      <button [class.active]="activeTab() === 'categories'" (click)="setActiveTab('categories')">Category</button>
+      <button [class.active]="activeTab() === 'support'" (click)="setActiveTab('support')">Support</button>
+      <button (click)="logout()" class="logout-btn">Logout</button>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    @if (toast()) {
+      <div class="toast" [class.success]="toast()?.type === 'success'" [class.error]="toast()?.type === 'error'">
+        {{ toast()?.message }}
+      </div>
+    }
+
+    @if (activeTab() === 'dashboard') {
+      <div class="dashboard">
+        <h2 class="dashboard-title">Dashboard</h2>
+        @if (loading()) {
+          <p>Loading...</p>
+        } @else {
+          <div class="stats-grid">
+            <!-- Products -->
+            <div
+              class="stat-card"
+              role="button"
+              tabindex="0"
+              (click)="setActiveTab('products')"
+            >
+              <div class="stat-card-header">
+                <h3 class="stat-card-title">Products</h3>
+                <span class="stat-card-value stat-card-value--blue">
+                  {{ counts().products }}
+                </span>
+              </div>
+              <p class="stat-card-description">Click to manage products</p>
+            </div>
+
+            <!-- Add Product -->
+            <div
+              class="stat-card"
+              role="button"
+              tabindex="0"
+              (click)="setActiveTab('products')"
+            >
+              <div class="stat-card-header">
+                <h3 class="stat-card-title">Add Product</h3>
+                <span class="stat-card-value stat-card-value--green">+</span>
+              </div>
+              <p class="stat-card-description">Click to add a new product</p>
+            </div>
+
+            <!-- Orders -->
+            <div
+              class="stat-card"
+              role="button"
+              tabindex="0"
+              (click)="setActiveTab('orders')"
+            >
+              <div class="stat-card-header">
+                <h3 class="stat-card-title">Orders</h3>
+                <span class="stat-card-value stat-card-value--purple">
+                  {{ counts().orders }}
+                </span>
+              </div>
+              <p class="stat-card-description">Click to manage orders</p>
+            </div>
+
+            <!-- Admins -->
+            <div
+              class="stat-card"
+              role="button"
+              tabindex="0"
+              (click)="setActiveTab('admin')"
+            >
+              <div class="stat-card-header">
+                <h3 class="stat-card-title">Admins</h3>
+                <span class="stat-card-value stat-card-value--orange">
+                  {{ counts().admins }}
+                </span>
+              </div>
+              <p class="stat-card-description">Click to manage admins</p>
+            </div>
+
+            <!-- Customers -->
+            <div
+              class="stat-card"
+              role="button"
+              tabindex="0"
+              (click)="setActiveTab('customer')"
+            >
+              <div class="stat-card-header">
+                <h3 class="stat-card-title">Customers</h3>
+                <span class="stat-card-value stat-card-value--pink">
+                  {{ counts().customers }}
+                </span>
+              </div>
+              <p class="stat-card-description">Click to manage customers</p>
+            </div>
+
+            <!-- Categories -->
+            <div
+              class="stat-card"
+              role="button"
+              tabindex="0"
+              (click)="setActiveTab('categories')"
+            >
+              <div class="stat-card-header">
+                <h3 class="stat-card-title">Category</h3>
+                <span class="stat-card-value stat-card-value--yellow">
+                  {{ counts().categories }}
+                </span>
+              </div>
+              <p class="stat-card-description">Click to manage categories</p>
+            </div>
+
+            <!-- Customer Support -->
+            <div
+              class="stat-card"
+              role="button"
+              tabindex="0"
+              (click)="setActiveTab('support')"
+            >
+              <div class="stat-card-header">
+                <h3 class="stat-card-title">Customer Support</h3>
+                <span class="stat-card-value stat-card-value--teal">
+                  {{ counts().support }}
+                </span>
+              </div>
+              <p class="stat-card-description">Click to manage support</p>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (activeTab() === 'orders') {
+      <div class="orders-panel">
+        <h2>Orders</h2>
+        @if (loading()) {
+          <p>Loading orders...</p>
+        } @else if (orders().length === 0) {
+          <p>No orders yet.</p>
+        } @else {
+          <div class="orders-list">
+            @for (order of orders(); track order._id) {
+              <div class="order-card">
+                <div class="order-header">
+                  <span>Order #{{ order._id.slice(-8).toUpperCase() }}</span>
+                  <span>{{ formatCurrency(order.total) }}</span>
+                </div>
+                <div class="order-items">
+                  @for (item of order.items; track $index) {
+                    <div class="order-item">
+                      <span>{{ item.name }}</span>
+                      <span>Qty: {{ item.quantity }}</span>
+                      <span>{{ formatCurrency(item.price * item.quantity) }}</span>
+                    </div>
+                  }
+                </div>
+                <div class="order-footer">
+                  <span
+                    class="order-status-badge"
+                    [ngClass]="'status-' + (order.status || 'pending')"
+                  >
+                    {{ (order.status || 'pending') | titlecase }}
+                  </span>
+
+                  @if ((order.status || 'pending') === 'pending') {
+                    <div class="order-actions">
+                      <button (click)="updateOrderStatus(order, 'accepted')">Accept</button>
+                      <button (click)="updateOrderStatus(order, 'cancelled')">Cancel</button>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    @if (activeTab() === 'products') {
+      <div class="products-panel">
+        <h2>Products</h2>
+
+        @if (productViewMode() === 'add') {
+          <div class="add-product-layout">
+            <div class="add-product-form">
+              <h3>Add New Product</h3>
+              <form [formGroup]="productForm" (ngSubmit)="onSubmitProduct()">
+                <label>
+                  <span>Product name</span>
+                  <input formControlName="name" placeholder="e.g., Ocean Blue EDP" />
+                  @if (productForm.get('name')?.invalid && (productForm.get('name')?.touched || productForm.get('name')?.dirty)) {
+                    <div class="form-error">
+                      @if (productForm.get('name')?.errors?.['required']) {
+                        <span>Product name is required.</span>
+                      } @else if (productForm.get('name')?.errors?.['minlength']) {
+                        <span>Product name must be at least 3 characters.</span>
+                      } @else if (productForm.get('name')?.errors?.['pattern']) {
+                        <span>Product name can only contain letters and spaces (no numbers or symbols).</span>
+                      }
+                    </div>
+                  }
+                </label>
+
+                <label>
+                  <span>Price (INR)</span>
+                  <input formControlName="price" type="number" placeholder="e.g., 499.00" />
+                  @if (productForm.get('price')?.invalid && (productForm.get('price')?.touched || productForm.get('price')?.dirty)) {
+                    <div class="form-error">
+                      @if (productForm.get('price')?.errors?.['required']) {
+                        <span>Price is required.</span>
+                      } @else if (productForm.get('price')?.errors?.['min']) {
+                        <span>Price must be at least 499.</span>
+                      }
+                    </div>
+                  }
+                </label>
+
+                <label>
+                  <span>Product Image</span>
+                  <input type="file" accept="image/*" (change)="onProductImageFileChange($event)" />
+                  @if (productForm.get('image')?.invalid && (productForm.get('image')?.touched || productForm.get('image')?.dirty || productFormSubmitAttempted())) {
+                    <div class="form-error">
+                      <span>Product image is required.</span>
+                    </div>
+                  }
+                </label>
+
+                <div class="form-field">
+                  <span class="field-label">Target</span>
+                  <div class="radio-group">
+                    <label class="radio-option">
+                      <input type="radio" formControlName="gender" value="male" />
+                      <span>Male</span>
+                    </label>
+                    <label class="radio-option">
+                      <input type="radio" formControlName="gender" value="female" />
+                      <span>Female</span>
+                    </label>
+                  </div>
+                  @if (productForm.get('gender')?.invalid && (productForm.get('gender')?.touched || productForm.get('gender')?.dirty)) {
+                    <div class="form-error">
+                      <span>Please select a target.</span>
+                    </div>
+                  }
+                </div>
+
+                <label>
+                  <span>Category</span>
+                  <select formControlName="category" [disabled]="!productGender()">
+                    <option value="">Select category</option>
+                    @for (category of categoriesForAddProduct(); track category._id) {
+                      @if (category.name !== 'View All') {
+                        <option [value]="category.name">{{ category.name }}</option>
+                      }
+                    }
+                  </select>
+                  @if (productForm.get('category')?.invalid && (productForm.get('category')?.touched || productForm.get('category')?.dirty)) {
+                    <div class="form-error">
+                      <span>Category is required.</span>
+                    </div>
+                  }
+                </label>
+
+                <label>
+                  <span>Description</span>
+                  <textarea formControlName="description" rows="3" placeholder="Short, evocative description"></textarea>
+                  @if (productForm.get('description')?.invalid && (productForm.get('description')?.touched || productForm.get('description')?.dirty)) {
+                    <div class="form-error">
+                      @if (productForm.get('description')?.errors?.['required']) {
+                        <span>Description is required.</span>
+                      } @else if (productForm.get('description')?.errors?.['minlength']) {
+                        <span>Description must be at least 10 characters.</span>
+                      }
+                    </div>
+                  }
+                </label>
+
+                <button type="submit" [disabled]="submitting() || productForm.invalid">Create product</button>
+              </form>
+            </div>
+
+            <div class="product-preview-card">
+              <h3>Live preview</h3>
+              <div class="product-preview-image">
+                @if (previewImageUrl()) {
+                  <img [src]="previewImageUrl()!" alt="Preview image" />
+                } @else {
+                  <span>Image preview</span>
+                }
+              </div>
+              <div class="product-preview-meta">
+                <div class="preview-name">
+                  {{ productForm.get('name')?.value || 'Product name' }}
+                </div>
+                <div class="preview-price">
+                  {{ productForm.get('price')?.value || 0 | currency:'INR':'symbol':'1.0-2' }}
+                </div>
+                <div class="preview-description">
+                  {{ productForm.get('description')?.value || 'Enter a description to see it here.' }}
+                </div>
+              </div>
+            </div>
+          </div>
+        } @else {
+          @if (loading()) {
+            <p>Loading products...</p>
+          } @else {
+            <div class="products-list-filters" [formGroup]="productListFilterForm">
+              <div class="filter-row">
+                <span class="filter-label">Filter:</span>
+                <div class="radio-group filter-gender">
+                  <label class="radio-option">
+                    <input type="radio" formControlName="gender" value="all" />
+                    <span>All</span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" formControlName="gender" value="male" />
+                    <span>Male</span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" formControlName="gender" value="female" />
+                    <span>Female</span>
+                  </label>
+                </div>
+              </div>
+              <div class="filter-row">
+                <span class="filter-label">Category:</span>
+                <select class="filter-category-select" formControlName="category">
+                  <option value="">All categories</option>
+                  @for (cat of filterCategoriesForList(); track cat._id) {
+                    @if (cat.name !== 'View All') {
+                      <option [value]="cat.name">{{ cat.name }}</option>
+                    }
+                  }
+                </select>
+              </div>
+            </div>
+            <div class="products-grid">
+              @for (product of filteredProducts(); track product._id) {
+                <div class="product-card" (click)="openProductDetails(product)">
+                  <img [src]="normalizeImage(product.image)" [alt]="product.name" (error)="onImageError($event)" />
+                  <h4>{{ product.name }}</h4>
+                  <p>{{ formatCurrency(product.price) }}</p>
+                  <button (click)="toggleProductActive(product); $event.stopPropagation()">
+                    {{ isProductActive(product) ? 'Deactivate' : 'Activate' }}
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        }
+      </div>
+    }
+
+    @if (selectedProduct(); as prod) {
+      <div class="product-modal-backdrop" (click)="closeProductDetails()">
+        <div class="product-modal" (click)="$event.stopPropagation()">
+          <div class="product-modal-header">
+            <h2>Product Details</h2>
+            <button type="button" class="modal-close-btn" (click)="closeProductDetails()">Close</button>
+          </div>
+
+          <div class="product-modal-body">
+            <div class="product-modal-image">
+              <img
+                [src]="normalizeImage(prod.image)"
+                [alt]="prod.name"
+                (error)="onImageError($event)"
+              />
+            </div>
+
+            <form class="product-modal-info" [formGroup]="editProductForm" (ngSubmit)="updateSelectedProduct()">
+              <div class="info-row">
+                <span class="info-label">Product Name</span>
+                <input class="info-input" formControlName="name" />
+                @if (editProductForm.get('name')?.invalid && (editProductForm.get('name')?.touched || editProductForm.get('name')?.dirty)) {
+                  <div class="form-error">
+                    @if (editProductForm.get('name')?.errors?.['required']) {
+                      <span>Product name is required.</span>
+                    } @else if (editProductForm.get('name')?.errors?.['minlength']) {
+                      <span>Product name must be at least 3 characters.</span>
+                    } @else if (editProductForm.get('name')?.errors?.['pattern']) {
+                      <span>Product name can only contain letters and spaces (no numbers or symbols).</span>
+                    }
+                  </div>
+                }
+              </div>
+              <div class="info-row">
+                <span class="info-label">Price (INR)</span>
+                <input class="info-input" type="number" formControlName="price" />
+                 @if (editProductForm.get('price')?.invalid && (editProductForm.get('price')?.touched || editProductForm.get('price')?.dirty)) {
+                  <div class="form-error">
+                    @if (editProductForm.get('price')?.errors?.['required']) {
+                      <span>Price is required.</span>
+                    } @else if (editProductForm.get('price')?.errors?.['min']) {
+                      <span>Price must be at least 499.</span>
+                    }
+                  </div>
+                }
+              </div>
+              <div class="info-row">
+                <span class="info-label">Target</span>
+                <select class="info-input" formControlName="target">
+                  <option value="">—</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+                @if (editProductForm.get('target')?.invalid && (editProductForm.get('target')?.touched || editProductForm.get('target')?.dirty)) {
+                  <div class="form-error">
+                    <span>Please select a target.</span>
+                  </div>
+                }
+              </div>
+              <div class="info-row">
+                <span class="info-label">Category</span>
+                <select class="info-input" formControlName="category">
+                  <option value="">Select category</option>
+                  @for (cat of categories(); track cat._id) {
+                    @if (cat.name !== 'View All') {
+                      <option [value]="cat.name">{{ cat.name }}</option>
+                    }
+                  }
+                </select>
+                @if (editProductForm.get('category')?.invalid && (editProductForm.get('category')?.touched || editProductForm.get('category')?.dirty)) {
+                  <div class="form-error">
+                    <span>Category is required.</span>
+                  </div>
+                }
+              </div>
+              <div class="info-row">
+                <span class="info-label">Product Image</span>
+                <div class="info-input">
+                  <div class="current-image-name">
+                    Current: {{ prod.image || 'None' }}
+                  </div>
+                  <input type="file" accept="image/*" (change)="onEditProductImageFileChange($event)" />
+                </div>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Description</span>
+                <textarea class="info-input" rows="3" formControlName="description"></textarea>
+                @if (editProductForm.get('description')?.invalid && (editProductForm.get('description')?.touched || editProductForm.get('description')?.dirty)) {
+                  <div class="form-error">
+                    @if (editProductForm.get('description')?.errors?.['required']) {
+                      <span>Description is required.</span>
+                    } @else if (editProductForm.get('description')?.errors?.['minlength']) {
+                      <span>Description must be at least 10 characters.</span>
+                    }
+                  </div>
+                }
+              </div>
+
+              <div class="info-meta">
+                <div>ID: {{ prod._id }}</div>
+              </div>
+
+              <div class="product-modal-footer">
+                <button type="submit" [disabled]="submitting() || editProductForm.invalid">Update Product</button>
+                <button
+                  type="button"
+                  [ngClass]="isProductActive(prod) ? 'btn-deactivate' : 'btn-activate'"
+                  (click)="toggleProductActive(prod)"
+                >
+                  {{ isProductActive(prod) ? 'Deactivate' : 'Activate' }}
+                </button>
+                <button
+                  type="button"
+                  class="danger-outline"
+                  (click)="deleteSelectedProduct()"
+                  [disabled]="submitting()"
+                >
+                  Delete
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (activeTab() === 'admin') {
+      <div class="admin-panel">
+        <h2>Admins</h2>
+        <div class="admin-panel-layout">
+          <div class="add-admin-form">
+            <h3>Add Admin</h3>
+            <form [formGroup]="adminForm" (ngSubmit)="onSubmitAdmin()">
+              <label>
+                <span>Email</span>
+                <input formControlName="email" type="email" placeholder="admin@example.com" />
+              </label>
+              <label>
+                <span>Name</span>
+                <input formControlName="name" placeholder="Admin name" />
+              </label>
+              <label>
+                <span>Password</span>
+                <input formControlName="password" type="password" placeholder="Password (optional)" />
+              </label>
+              <button type="submit" [disabled]="submitting()">Create</button>
+            </form>
+          </div>
+
+          <div class="admins-card">
+            <h3>Existing Admins</h3>
+            @if (loading()) {
+              <p>Loading admins...</p>
+            } @else if (admins().length === 0) {
+              <p>No admins created yet.</p>
+            } @else {
+              <div class="admins-list">
+                @for (admin of admins(); track admin._id) {
+                  <div class="admin-card">
+                    <div class="admin-info">
+                      <span class="admin-email">{{ admin.email }}</span>
+                      <span class="admin-name">{{ admin.name || '—' }}</span>
+                    </div>
+                    <div class="admin-actions">
+                      <button type="button" (click)="editAdmin(admin)">Edit</button>
+                      <button type="button" class="danger-outline" (click)="deleteAdmin(admin)">Remove</button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (activeTab() === 'customer') {
+      <div class="customers-panel">
+        <h2>Customers</h2>
+        @if (loading()) {
+          <p>Loading customers...</p>
+        } @else {
+          <div class="customers-list">
+            @for (customer of customers(); track customer._id) {
+              <div class="customer-card">
+                <span>{{ customer.email }}</span>
+                <span>{{ customer.name || '—' }}</span>
+                <span [class.blocked]="customer.isBlocked">{{ customer.isBlocked ? 'Blocked' : 'Active' }}</span>
+                @if (customer._id) {
+                  @if (customer.isBlocked) {
+                    <button (click)="unblockCustomer(customer)">Unblock</button>
+                  } @else {
+                    <button (click)="blockCustomer(customer)">Block</button>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    @if (activeTab() === 'categories') {
+      <div class="categories-panel">
+        <div class="categories-header">
+          <h2 class="h2ofcategory">Categories</h2>
+          <button type="button" (click)="resetCategoriesToDefaults()">Reset to watch defaults</button>
+        </div>
+        @if (loading()) {
+          <p>Loading categories...</p>
+        } @else {
+          <div class="categories-columns">
+            <div class="category-column">
+              <h3>WOMEN'S WATCHES</h3>
+              <ul>
+                <li>Gold Tone Watches</li>
+                <li>Bracelet Watches</li>
+                <li>Leather Watches</li>
+                <li>Watch Rings</li>
+                <li>Rose Gold Watches</li>
+                <li>Automatic Watches</li>
+                <li>Watch Straps</li>
+              </ul>
+            </div>
+            <div class="category-column">
+              <h3>MEN'S WATCHES</h3>
+              <ul>
+                <li>Automatic Watches</li>
+                <li>Stainless Steel Watches</li>
+                <li>Leather Watches</li>
+                <li>Silicone Watches</li>
+                <li>Classic Watches</li>
+              </ul>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (activeTab() === 'support') {
+      <div class="support-panel">
+        <h2>Support Tickets</h2>
+        @if (loading()) {
+          <p>Loading tickets...</p>
+        } @else {
+          <div class="tickets-list">
+            @for (ticket of supportTickets(); track ticket._id) {
+              <div class="ticket-card">
+                <div class="ticket-header">
+                  <span>{{ ticket.userEmail || '—' }}</span>
+                  <span>{{ ticket.createdAt | date:'medium' }}</span>
+                </div>
+                <p>{{ ticket.message }}</p>
+                <div class="ticket-footer">
+                  <span
+                    class="ticket-status-badge"
+                    [ngClass]="{
+                      'status-open': (ticket.status || 'open') === 'open',
+                      'status-solved': ticket.status === 'solved',
+                      'status-closed': ticket.status === 'closed'
+                    }"
+                  >
+                    {{ (ticket.status || 'open') | titlecase }}
+                  </span>
+
+                  @if ((ticket.status || 'open') === 'open') {
+                    <div class="ticket-actions">
+                      <button (click)="updateTicketStatus(ticket, 'solved')">Mark Solved</button>
+                      <button (click)="updateTicketStatus(ticket, 'closed')">Close</button>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </main>
+</div>
+

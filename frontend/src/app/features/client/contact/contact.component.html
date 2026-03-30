@@ -1,0 +1,31 @@
+<div class="contact-container">
+  <h2>Customer Support</h2>
+  <p>Have an issue? Use Support Us below to raise a ticket.</p>
+  
+  @if (toast()) {
+    <div class="toast">{{ toast() }}</div>
+  }
+
+  <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="contact-form">
+    <input 
+      type="email"
+      formControlName="email" 
+      placeholder="Email"
+      required
+    />
+    <textarea 
+      formControlName="message" 
+      rows="5" 
+      placeholder="Describe your issue or feedback"
+    ></textarea>
+    @if (message?.invalid && message?.touched) {
+      <p class="error">Message is required.</p>
+    }
+    <div class="contact-actions">
+      <button type="submit" [disabled]="submitting()" class="btn-dark">
+        {{ submitting() ? 'Submitting…' : 'Support Us' }}
+      </button>
+    </div>
+  </form>
+</div>
+

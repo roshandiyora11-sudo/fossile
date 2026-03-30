@@ -1,0 +1,68 @@
+@if (placedMsg()) {
+  <div class="cart-pop-up">
+    {{ placedMsg() }}
+  </div>
+}
+
+@if (cart().length === 0) {
+  <div class="empty">
+    <img src="https://cdn-icons-png.flaticon.com/512/2038/2038854.png" alt="Empty Cart" />
+    <p>Your cart is empty.</p>
+    <button (click)="router.navigate(['/'])" class="back-to-shopping-button">
+      Back to shopping
+    </button>
+  </div>
+} @else {
+  <div class="cart-page">
+    <div class="cart-layout">
+      <div class="cart-card">
+        <div class="cart-header">Your Cart</div>
+        <div class="cart-items">
+          @for (item of cart(); track item.id || item._id || $index) {
+            <div class="cart-row">
+              <img class="cart-img" [src]="normalizeImage(item.image)" [alt]="item.name" (error)="onImageError($event)" />
+              <div class="cart-title">{{ item.name }}</div>
+              <div class="cart-price">₹{{ item.price.toFixed(2) }}</div>
+              <div class="qty">
+                <button (click)="decreaseQty(item.id)">-</button>
+                <span>{{ item.quantity }}</span>
+                <button (click)="increaseQty(item.id)">+</button>
+              </div>
+              <button class="remove-btn" (click)="removeFromCart(item.id)">Remove</button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <h3 class="summary-title">Order Summary</h3>
+        <div class="summary-divider"></div>
+        <div class="summary-rows">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span>₹{{ totalPrice().toFixed(2) }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Shipping</span>
+            <span>Free</span>
+          </div>
+          <div class="summary-row summary-total">
+            <span>Total</span>
+            <span>₹{{ totalPrice().toFixed(2) }}</span>
+          </div>
+        </div>
+        <div class="summary-actions">
+          <button class="checkout" [disabled]="placing()" (click)="checkout()">
+            {{ placing() ? 'Placing...' : 'Proceed to Checkout' }}
+          </button>
+          <button class="clear" (click)="clearCart()">Clear Cart</button>
+          <button class="clear" (click)="router.navigate(['/'])" type="button">Back to shopping</button>
+        </div>
+        @if (placedMsg()) {
+          <div class="success-message">{{ placedMsg() }}</div>
+        }
+      </div>
+    </div>
+  </div>
+}
+

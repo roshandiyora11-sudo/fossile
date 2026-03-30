@@ -1,0 +1,13 @@
+# This tells Git to stay away from these folders
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# This hides your private database passwords
+.env
+backend/.env
+
+# This hides temporary build files
+dist/
+frontend/dist/
+.angular/

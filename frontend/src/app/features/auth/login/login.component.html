@@ -1,0 +1,66 @@
+<div class="page-container">
+  <div class="login-box">
+    <h2 class="page-title">Welcome back</h2>
+    
+    @if (serverError()) {
+      <div class="error-banner">
+        {{ serverError() }}
+      </div>
+    }
+    
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <div>
+        <input
+          type="email"
+          formControlName="email"
+          placeholder="Email"
+        />
+        @if (email?.invalid && email?.touched) {
+          <p class="error">
+            @if (email?.errors?.['required']) {
+              Email is required.
+            } @else if (email?.errors?.['email']) {
+              Invalid email format.
+            }
+          </p>
+        }
+      </div>
+      
+      <div>
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="Password"
+        />
+        @if (password?.invalid && password?.touched) {
+          <p class="error">
+            @if (password?.errors?.['required']) {
+              Password is required.
+            } @else if (password?.errors?.['minlength']) {
+              Password must be at least 6 characters.
+            }
+          </p>
+        }
+      </div>
+      
+      <button type="submit" class="login-button" [disabled]="submitting()">
+        {{ submitting() ? 'Signing in...' : 'Login' }}
+      </button>
+    </form>
+
+    <div class="sign-up-option">
+      <p>
+        Don't have an account? 
+        <a href="/register" (click)="navigateToRegister(); $event.preventDefault()">Sign Up</a>
+      </p>
+    </div>
+
+    <div class="sign-up-option" style="margin-top: 8px;">
+      <p>
+        Need help? 
+        <a href="/contact" (click)="navigateToContact(); $event.preventDefault()">Customer Support</a>
+      </p>
+    </div>
+  </div>
+</div>
+

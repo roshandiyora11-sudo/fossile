@@ -1,0 +1,68 @@
+<nav class="navbar">
+  <!-- logo image  -->
+  <a routerLink="/" class="navbar-logo">
+    <img src="assets/images/fossile logo.jpg" alt="Fossile" class="logo-image" />
+  </a>
+  
+  @if (!isAdminRoute()) {
+    <div class="navbar-links">
+      <a routerLink="/" class="navbar-link">Home</a>
+      @if (isAdmin()) {
+        <a routerLink="/admin" class="navbar-link">Admin Panel</a>
+      } @else if (user()) {
+        <a routerLink="/orders" class="navbar-link">My Orders</a>
+      } @else {
+        <a routerLink="/login" class="navbar-link">Login</a>
+        <a routerLink="/register" class="navbar-link">Register</a>
+      }
+      <a routerLink="/contact" class="navbar-link">Customer Support</a>
+    </div>
+  }
+  
+  @if (!isAdminRoute()) {
+    <div class="navbar-profile">
+      <button type="button" class="icon-button search-button" (click)="onSearchClick()">
+        <span class="icon-search"></span>
+      </button>
+
+      @if (showSearch()) {
+        <input
+          type="text"
+          class="navbar-search-input"
+          placeholder="Search by product name..."
+          [value]="searchValue()"
+          (input)="onSearchInput($any($event.target).value)"
+        />
+      }
+
+      <button
+        type="button"
+        class="icon-button cart-button"
+        routerLink="/cart"
+      >
+        <span class="icon-bag"></span>
+        @if (cartCount() > 0) {
+          <span class="cart-badge">{{ cartCount() }}</span>
+        }
+      </button>
+
+      @if (isAdmin()) {
+        <div class="profile-chip profile-chip--admin" (click)="navigateToAdmin()" style="cursor: pointer;">
+          <div class="profile-avatar">A</div>
+          <span>Admin</span>
+        </div>
+      } @else if (user(); as currentUser) {
+        <div class="profile-chip" (click)="navigateToProfile()" style="cursor: pointer;">
+          <div class="profile-avatar">{{ getUserInitial() }}</div>
+          <span>{{ getUserDisplayName() }}</span>
+        </div>
+      } @else {
+        <div class="profile-chip" (click)="navigateToLogin()" style="cursor: pointer;">
+          <div class="profile-avatar">?</div>
+          <span>Guest</span>
+        </div>
+      }
+    </div>
+  }
+</nav>
+

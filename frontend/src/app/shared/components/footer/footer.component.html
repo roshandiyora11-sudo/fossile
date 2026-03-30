@@ -1,0 +1,19 @@
+@if (!isAdminRoute()) {
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a routerLink="/" class="footer-logo">FOSSIL</a>
+        <p class="footer-tagline">Luxury watches for every moment.</p>
+      </div>
+      <div class="footer-links">
+        <a routerLink="/" class="footer-link">Home</a>
+        <a routerLink="/contact" class="footer-link">Customer Support</a>
+        <a routerLink="/login" class="footer-link">Login</a>
+        <a routerLink="/register" class="footer-link">Register</a>
+      </div>
+      <div class="footer-bottom">
+        <span class="footer-copy">&copy; {{ currentYear }} FOSSIL. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+}

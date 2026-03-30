@@ -1,0 +1,18 @@
+<div class="product-card-wrapper">
+  <div class="card" [routerLink]="['/product', product._id]">
+    <img 
+      [src]="normalizeImage(product.image)" 
+      [alt]="product.name" 
+      (error)="onImageError($event)" 
+    />
+    <h3 class="card-title">{{ product.name }}</h3>
+    @if (product.description) {
+      <p class="card-description">{{ product.description }}</p>
+    }
+    <p class="card-price">₹{{ product.price.toFixed(2) }}</p>
+    @if (!isAdmin()) {
+      <button (click)="onAddToCartClick($event)">Shop Now</button>
+    }
+  </div>
+</div>
+
